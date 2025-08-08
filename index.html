@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MVP - Viver de Doces Caramelizados (Quiz)</title>
+<style>
+  :root{
+    --bg:#fff; --card:#ffffff; --accent:#307835; --muted:#777;
+    --container-w:360px;
+  }
+  *{box-sizing:border-box;font-family:Inter,Arial,Helvetica,sans-serif}
+  body{background:linear-gradient(180deg,#fffbf2 0%, #fff 100%);display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px}
+  .frame{width:100%;max-width:var(--container-w);background:var(--card);border-radius:14px;box-shadow:0 6px 30px rgba(10,10,10,.08);overflow:hidden}
+  header{padding:12px 14px;background:#f5f7f5;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px}
+  header .logo{width:44px;height:44px;border-radius:8px;background:#e9efe8;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700}
+  header h1{font-size:14px;margin:0;color:#233}
+  .page{padding:20px;display:none;min-height:360px}
+  .page.active{display:block}
+  .progress{height:8px;background:#eee;border-radius:8px;overflow:hidden;margin:8px 0}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,#2ec70f,#307835);width:0%}
+  .title{text-align:center;margin:8px 0 18px}
+  .title h2{margin:0;font-size:18px}
+  .title p{margin:6px 0 0;color:var(--muted);font-size:13px}
+  .choices{display:grid;gap:10px}
+  .choice{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;border:1px solid #eee;cursor:pointer;background:#fafafa}
+  .choice img.icon{width:56px;height:56px;border-radius:8px;object-fit:cover}
+  .choice .text{flex:1}
+  .choice .text strong{display:block}
+  .choice.emoji::before{content:attr(data-emoji);font-size:22px;margin-right:8px}
+  .controls{padding:16px;border-top:1px solid #f0f0f0;display:flex;gap:10px;justify-content:center}
+  .btn{padding:10px 18px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+  .btn.ghost{background:#fff;border:1px solid #ddd;color:#333}
+  /* Report */
+  .report{padding:12px}
+  .barrow{display:flex;align-items:center;gap:12px;margin:10px 0}
+  .barrow .label{width:40%;font-size:13px;color:#333}
+  .barrow .barwrap{width:60%;background:#f0f0f0;border-radius:999px;height:14px;overflow:hidden}
+  .barwrap > i{display:block;height:100%;background:linear-gradient(90deg,#2ec70f,#f6861e);width:0%}
+  .note{border-radius:10px;padding:12px;margin-top:12px;background:#edffe5;color:#307835}
+  /* loading */
+  .loading{display:flex;align-items:center;justify-content:center;height:200px;flex-direction:column;gap:14px}
+  /* responsive tweak */
+  @media (max-width:420px){:root{--container-w:94vw}}
+</style>
+</head>
+<body>
+  <div class="frame" role="application" aria-label="Quiz Viver de Doces Caramelizados">
+    <header>
+      <div class="logo">DC</div>
+      <div>
+        <h1>MVP - Viver de Doces Caramelizados</h1>
+        <div style="font-size:12px;color:var(--muted)">Quiz interativo</div>
+      </div>
+    </header>
+
+    <!-- Páginas: 03,04,07,08,11,12,13,15,16,17,Relatório(loading+report),18,19,20,final loading redirect -->
+    <!-- PG 03 -->
+    <section id="pg-03" class="page active" data-slug="102g2m70">
+      <div class="progress" aria-hidden><i style="width:5%"></i></div>
+      <div class="title"><h2>Seus doces ficam com a qualidade que você quer?</h2></div>
+      <div class="choices" id="choices-pg03">
+        <div class="choice" data-value="nao_cada_vez" tabindex="0">
+          <div class="text"><strong>Não, cada vez ficam de um jeito</strong></div>
+        </div>
+        <div class="choice" data-value="as_vezes" tabindex="0">
+          <div class="text"><strong>As vezes sim, mas não sempre</strong></div>
+        </div>
+        <div class="choice" data-value="muita_dificuldade" tabindex="0">
+          <div class="text"><strong>Tenho muita dificuldade</strong></div>
+        </div>
+        <div class="choice" data-value="ficam_iguais" tabindex="0">
+          <div class="text"><strong>Ficam sempre iguais</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PG 04 -->
+    <section id="pg-04" class="page" data-slug="1r6g2e0s">
+      <div class="progress"><i style="width:10%"></i></div>
+      <div class="title"><h2>O caramelo, fica grosso ou gruda nos dentes?</h2><p>Já parou para pensar nisso ?</p></div>
+      <div class="choices" id="choices-pg04">
+        <div class="choice" data-value="sim"><div class="text"><strong>Sim</strong></div></div>
+        <div class="choice" data-value="nao"><div class="text"><strong>Não</strong></div></div>
+      </div>
+    </section>
+
+    <!-- PG 07 -->
+    <section id="pg-07" class="page" data-slug="2y534g4v">
+      <div class="progress"><i style="width:25%"></i></div>
+      <div class="title"><h2>Você tem bons resultados vendendo seus doces?</h2></div>
+      <div class="choices" id="choices-pg07">
+        <div class="choice" data-value="ainda_nao"><div class="text"><strong>Ainda não realizo vendas.</strong><span style="display:block;color:var(--muted);font-size:13px">Quero muito começar</span></div></div>
+        <div class="choice" data-value="poucas_vendas"><div class="text"><strong>Vendo, mas não o suficiente.</strong><span style="display:block;color:var(--muted);font-size:13px">Faço poucas vendas.</span></div></div>
+        <div class="choice" data-value="pago_contas"><div class="text"><strong>Pago todas as minhas contas vendendo meus doces.</strong></div></div>
+      </div>
+    </section>
+
+    <!-- PG 08 (imagem + botão) -->
+    <section id="pg-08" class="page" data-slug="3y6o484e">
+      <div class="progress"><i style="width:30%"></i></div>
+      <div style="text-align:center;margin:18px 0">
+        <!-- placeholder image -->
+        <div style="width:180px;height:300px;margin:0 auto;border-radius:10px;background:#efeaea;display:flex;align-items:center;justify-content:center;color:#777" data-img-uuid="9dbfa1a3-fc5b-45e3-bb75-1916f18540e6">Imagem</div>
+      </div>
+      <div style="text-align:center">
+        <button class="btn" data-next="pg-11">Continuar</button>
+      </div>
+    </section>
+
+    <!-- PG 11 -->
+    <section id="pg-11" class="page" data-slug="3834550y">
+      <div class="progress"><i style="width:40%"></i></div>
+      <div class="title"><h2>Com os doces "soltinho" e uma boa embalagem, eles se vendem sozinhos...</h2></div>
+      <div class="choices" id="choices-pg11">
+        <div class="choice" data-value="concordo"><div class="text"><strong>Concordo</strong></div></div>
+        <div class="choice" data-value="nao_concordo"><div class="text"><strong>Não concordo</strong></div></div>
+      </div>
+    </section>
+
+    <!-- PG 12 -->
+    <section id="pg-12" class="page" data-slug="3p2m732k">
+      <div class="progress"><i style="width:45%"></i></div>
+      <div class="title"><h2>Você gostaria que seus clientes efetuassem seus pedidos antecipados?</h2><p>Ter uma carteira de clientes....</p></div>
+      <div class="choices" id="choices-pg12">
+        <div class="choice" data-value="sonho_dificuldade"><div class="text"><strong>Seria meu sonho, mas tenho dificuldade...</strong></div></div>
+        <div class="choice" data-value="sim_nao_saber"><div class="text"><strong>Sim, mas não sei por onde começar..</strong></div></div>
+        <div class="choice" data-value="nao_possivel"><div class="text"><strong>Não sei se isso seria possível.</strong></div></div>
+      </div>
+    </section>
+
+    <!-- PG 13 -->
+    <section id="pg-13" class="page" data-slug="680y1a1q">
+      <div class="progress"><i style="width:50%"></i></div>
+      <div class="title"><h2>O que te impede hoje de viver apenas da venda dos seus doces?</h2></div>
+      <div class="choices" id="choices-pg13">
+        <div class="choice" data-value="sem_dinheiro"><div class="text"><strong>Não tenho dinheiro para isso...</strong></div></div>
+        <div class="choice" data-value="sem_tempo"><div class="text"><strong>Não tenho tempo para começar...</strong></div></div>
+        <div class="choice" data-value="medo"><div class="text"><strong>Tenho medo de não dar certo...</strong></div></div>
+      </div>
+    </section>
+
+    <!-- PG 15 -->
+    <section id="pg-15" class="page" data-slug="2r672q5h">
+      <div class="progress"><i style="width:55%"></i></div>
+      <div class="title"><h2>Qual sua renda atualmente?</h2></div>
+      <div class="choices" id="choices-pg15">
+        <div class="choice" data-value="abaixo_1000"><div class="text"><strong>Abaixo de R$1.000 por mês</strong></div></div>
+        <div class="choice" data-value="entre_1000_2000"><div class="text"><strong>Entre R$1.000 e R$2.000 por mês.</strong></div></div>
+        <div class="choice" data-value="acima_7000"><div class="text"><strong>Acima de R$7.000 por mês.</strong></div></div>
+      </div>
+    </section>
+
+    <!-- PG 16 -->
+    <section id="pg-16" class="page" data-slug="043c4r5o">
+      <div class="progress"><i style="width:60%"></i></div>
+      <div class="title"><h2>Quanto você gostaria de ganhar vendendo doces?</h2><p>Seja sincera, é muito importante...</p></div>
+      <div class="choices" id="choices-pg16">
+        <div class="choice" data-value="acima_10000"><div class="text"><strong>Acima de R$10.000 por mês.</strong></div></div>
+        <div class="choice" data-value="entre_2000_4000"><div class="text"><strong>Entre R$2.000 e R$4.000 por mês.</strong></div></div>
+        <div class="choice" data-value="entre_1000_2000"><div class="text"><strong>Entre R$1.000 e R$2.000 por mês.</strong></div></div>
+      </div>
+    </section>
+
+    <!-- PG 17 -->
+    <section id="pg-17" class="page" data-slug="521c3y5f">
+      <div class="progress"><i style="width:70%"></i></div>
+      <div class="title"><h2>Em 3 meses, como você gostaria de estar?</h2><p>Essa é muito importante...</p></div>
+      <div class="choices" id="choices-pg17">
+        <div class="choice" data-value="vendendo_muito"><div class="text"><strong>Vendendo muito e trabalhando apenas com meus doces...</strong></div></div>
+        <div class="choice" data-value="nova_renda"><div class="text"><strong>Quero apenas uma nova fonte de renda...</strong></div></div>
+        <div class="choice" data-value="ainda_nao_pensou"><div class="text"><strong>Ainda não pensei sobre isso...</strong></div></div>
+      </div>
+    </section>
+
+    <!-- Relatorio (summary page + button continue) -->
+    <section id="rel-analise" class="page" data-slug="003g5c5t">
+      <div class="progress"><i style="width:85%"></i></div>
+      <div class="title"><h2>Análise inicial do seu perfil</h2><p>Baseado em suas respostas...</p></div>
+      <div class="report">
+        <div class="barrow">
+          <div class="label">Mentalidade e Motivação</div>
+          <div class="barwrap"><i style="width:95%"></i></div>
+        </div>
+        <div class="barrow">
+          <div class="label">Renda</div>
+          <div class="barwrap"><i style="width:40%"></i></div>
+        </div>
+        <div class="barrow">
+          <div class="label">Conhecimento geral</div>
+          <div class="barwrap"><i style="width:20%"></i></div>
+        </div>
+        <div class="note">
+          <strong style="display:block;color:#397637">Vamos montar um plano?</strong>
+          <div>Um plano exclusivo e feito para você de acordo com suas necessidades e objetivos, seja sincera nas próximas 3 perguntas</div>
+        </div>
+        <div style="text-align:center;margin-top:12px">
+          <button class="btn" data-next="pg-18">Continuar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading report redirect (simula análise e redireciona para next) -->
+    <section id="rel-loading" class="page" data-slug="3a0g1s66">
+      <div class="progress"><i style="width:90%"></i></div>
+      <div class="loading">
+        <div style="font-size:18px">Analisando suas respostas</div>
+        <div style="font-size:13px;color:var(--muted)">Montando seu plano personalizado...</div>
+      </div>
+    </section>
+
+    <!-- PG 18 -->
+    <section id="pg-18" class="page" data-slug="441l0d4g">
+      <div class="progress"><i style="width:75%"></i></div>
+      <div class="title"><h2>Você tem côco ralado e um leite condensado em casa?</h2></div>
+      <div class="choices" id="choices-pg18">
+        <div class="choice" data-value="sim_posso"><div class="text"><strong>Sim, já posso começar.</strong></div></div>
+        <div class="choice" data-value="nao_posso_comprar"><div class="text"><strong>Não, mas eu posso comprar.</strong></div></div>
+        <div class="choice" data-value="sem_dinheiro"><div class="text"><strong>Estou sem dinheiro.</strong></div></div>
+      </div>
+    </section>
+
+    <!-- PG 19 -->
+    <section id="pg-19" class="page" data-slug="711k6102">
+      <div class="progress"><i style="width:80%"></i></div>
+      <div class="title"><h2>Você se compromete a seguir o plano que vou desenvolver para você?</h2></div>
+      <div class="choices" id="choices-pg19">
+        <div class="choice" data-value="sim_comprometo"><div class="text"><strong>Sim, me comprometo</strong></div></div>
+        <div class="choice" data-value="nao_sei"><div class="text"><strong>Não sei se vou conseguir</strong></div></div>
+      </div>
+    </section>
+
+    <!-- PG 20 -->
+    <section id="pg-20" class="page" data-slug="6v636m18">
+      <div class="progress"><i style="width:90%"></i></div>
+      <div class="title"><h2>Quanto tempo você tem disponível por dia?</h2><p>Seja sincera....</p></div>
+      <div class="choices" id="choices-pg20">
+        <div class="choice" data-value="2h"><div class="text"><strong>2 horas por dia...</strong></div></div>
+        <div class="choice" data-value="30min_1h"><div class="text"><strong>Entre 30 min e 1h por dia...</strong></div></div>
+        <div class="choice" data-value="menos_30"><div class="text"><strong>Menos de 30 minutos...</strong></div></div>
+        <div class="choice" data-value="nem_sei"><div class="text"><strong>Nem eu sei..</strong></div></div>
+      </div>
+    </section>
+
+    <!-- Final loading & redirect (simulate redirect to external URL) -->
+    <section id="final-loading" class="page" data-slug="4u020822">
+      <div class="progress"><i style="width:100%"></i></div>
+      <div class="loading">
+        <div style="font-size:18px">Montando seu plano personalizado</div>
+        <div style="font-size:13px;color:var(--muted)">Redirecionando...</div>
+      </div>
+    </section>
+
+    <div class="controls" aria-hidden>
+      <button class="btn ghost" id="btn-back">Voltar</button>
+      <button class="btn" id="btn-next">Continuar</button>
+    </div>
+  </div>
+
+<script>
+/*
+  Implementa navegação entre páginas, captura respostas e lógica de progressão
+  Ordem seguida conforme JSON/solicitação:
+  PG03 -> PG04 -> PG07 -> PG08 -> PG11 -> PG12 -> PG13 -> PG15 -> PG16 -> PG17 -> Relatório -> Rel-loading -> PG18 -> PG19 -> PG20 -> Final-loading (redirect)
+*/
+(function(){
+  const order = ["pg-03","pg-04","pg-07","pg-08","pg-11","pg-12","pg-13","pg-15","pg-16","pg-17","rel-analise","rel-loading","pg-18","pg-19","pg-20","final-loading"];
+  let idx = 0;
+  const state = {}; // store answers
+  const frame = document.querySelector('.frame');
+
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    const page = document.getElementById(id);
+    if(!page) return;
+    page.classList.add('active');
+    // update back/next visibility
+    document.getElementById('btn-back').style.display = (idx===0)?'none':'inline-block';
+    // hide default next if page has own continue buttons (some pages have their own)
+    // auto actions:
+    if(id==='rel-loading'){
+      // simulate analysis then go to pg-18
+      setTimeout(()=> navigateToIndex(order.indexOf('pg-18')), 1200);
+    }
+    if(id==='final-loading'){
+      // simulate final redirect (in real funnel this would be external). Here show alert or redirectable URL placeholder.
+      setTimeout(()=> {
+        // example redirect target (replace with real URL when integrating)
+        const redirectUrl = "https://app.cakto.com/f/SEU_FUNIL_EXEMPLO";
+        window.location.href = redirectUrl;
+      }, 1200);
+    }
+    // update progress bars visually based on items inside page
+    const prog = page.querySelector('.progress > i');
+    if(prog){
+      // progress width provided inline in markup; keep as is
+    }
+  }
+
+  function navigateToIndex(newIdx){
+    if(newIdx<0 || newIdx>=order.length) return;
+    idx = newIdx;
+    showPage(order[idx]);
+  }
+
+  // initial
+  showPage(order[idx]);
+
+  // Next/back controls
+  document.getElementById('btn-next').addEventListener('click', ()=>{
+    // default: if current page expects an option but none selected, require selection
+    const cur = order[idx];
+    const pageEl = document.getElementById(cur);
+    const choices = pageEl.querySelectorAll('.choice');
+    if(choices && choices.length){
+      const sel = pageEl.querySelector('.choice.selected');
+      if(!sel){
+        alert('Por favor selecione uma opção para continuar.');
+        return;
+      }
+    }
+    if(idx < order.length-1) navigateToIndex(idx+1);
+  });
+  document.getElementById('btn-back').addEventListener('click', ()=>{
+    if(idx>0) navigateToIndex(idx-1);
+  });
+
+  // Per-choice click handling: mark selected and save state
+  document.querySelectorAll('.choice').forEach(ch=>{
+    ch.addEventListener('click', ()=> selectChoice(ch));
+    ch.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); selectChoice(ch); }});
+  });
+
+  function selectChoice(ch){
+    const page = ch.closest('.page');
+    page.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));
+    ch.classList.add('selected');
+    // save
+    state[page.id] = ch.dataset.value;
+    console.log('Resposta', page.id, ch.dataset.value);
+    // if page has a direct data-next (button inside), don't auto navigate. Otherwise auto-advance a bit:
+    const autoAdvance = {
+      "pg-08": true // button inside used instead of auto
+    };
+    // some pages in the original rely on an explicit "Continuar" button; we preserve those that had button
+    if(!autoAdvance[page.id]){
+      // short delay then advance
+      setTimeout(()=>{ if(idx < order.length-1) navigateToIndex(idx+1); }, 300);
+    }
+    // update any dynamic report calculations if needed (kept static to match JSON percentages)
+  }
+
+  // Buttons with data-next inside pages (e.g., pg-08, rel-analise)
+  document.querySelectorAll('button[data-next]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const target = btn.getAttribute('data-next');
+      if(!target) return;
+      // find index of target
+      const ti = order.indexOf(target);
+      if(ti===-1) return;
+      navigateToIndex(ti);
+    });
+  });
+
+  // provide ability to inspect collected answers via console (for debug/integration)
+  window.quizState = state;
+
+  // small accessibility: click on choices also focuses
+  document.querySelectorAll('.choice').forEach(c=> c.addEventListener('focus', ()=> c.classList.add('focused')));
+})();
+</script>
+</body>
+</html>
